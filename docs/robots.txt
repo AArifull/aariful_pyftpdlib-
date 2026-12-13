@@ -1,0 +1,22 @@
+# Aariful Learning Hub — crawler policy.
+# This is an open, public educational project: crawlers are welcome, including
+# AI/LLM crawlers, in line with our open mission.
+
+User-agent: *
+Allow: /
+
+# Common AI/assistant crawlers (explicitly allowed)
+User-agent: GPTBot
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: Claude-Web
+Allow: /
+User-agent: Google-Extended
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: CCBot
+Allow: /
+
+Sitemap: https://aarifull.github.io/aariful/sitemap.xml

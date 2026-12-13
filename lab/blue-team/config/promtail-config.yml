@@ -1,0 +1,28 @@
+# Promtail — tails the lab log files and ships them to Loki.
+server:
+  http_listen_port: 9080
+  grpc_listen_port: 0
+  log_level: warn
+
+positions:
+  filename: /tmp/positions.yaml
+
+clients:
+  - url: http://loki:3100/loki/api/v1/push
+
+scrape_configs:
+  - job_name: lab-auth
+    static_configs:
+      - targets: [localhost]
+        labels:
+          job: lab
+          source: auth
+          __path__: /var/log/lab/auth.log
+
+  - job_name: lab-web
+    static_configs:
+      - targets: [localhost]
+        labels:
+          job: lab
+          source: web
+          __path__: /var/log/lab/web.log
