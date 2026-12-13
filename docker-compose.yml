@@ -1,0 +1,72 @@
+# Aariful — Personal self-hosted file server
+# Services: secure SFTP + Filebrowser web UI
+# Run:  docker compose up -d
+#
+# All values come from .env (copy .env.example -> .env first).
+
+services:
+  # ---------------------------------------------------------------
+  # Secure file transfer over SSH (SFTP). More secure than plain FTP.
+  # ---------------------------------------------------------------
+  sftp:
+    image: atmoz/sftp:alpine
+    container_name: aariful-sftp
+    restart: unless-stopped
+    ports:
+      - "${SFTP_PORT:-2222}:22"
+    volumes:
+      - "${DATA_DIR:-./data}:/home/${SFTP_USER:-aariful}/storage"
+      - "./config/ssh:/etc/ssh/keys:ro"
+    # user:password:uid:gid (password auth; swap for key auth in production)
+    command: "${SFTP_USER:-aariful}:${SFTP_PASSWORD:-change-me}:1001:1001:storage"
+    healthcheck:
+      test: ["CMD", "sh", "-c", "pgrep sshd || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # ---------------------------------------------------------------
+  # Web file manager with auth, sharing, search, and a nice UI.
+  # ---------------------------------------------------------------
+  filebrowser:
+    image: filebrowser/filebrowser:v2
+    container_name: aariful-filebrowser
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    environment:
+      - FB_BASEURL=/
+    volumes:
+      - "${DATA_DIR:-./data}:/srv"
+      - "./config/filebrowser.db:/database/filebrowser.db"
+      - "./config/filebrowser.json:/.filebrowser.json:ro"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:80/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # ---------------------------------------------------------------
+  # Optional HTTPS reverse proxy with automatic Let's Encrypt certs.
+  # Enable with:  docker compose --profile proxy up -d
+  # Set DOMAIN in .env and point its DNS A record at this server.
+  # ---------------------------------------------------------------
+  caddy:
+    image: caddy:2-alpine
+    container_name: aariful-caddy
+    restart: unless-stopped
+    profiles: ["proxy"]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - DOMAIN=${DOMAIN:-localhost}
+    volumes:
+      - "./config/Caddyfile:/etc/caddy/Caddyfile:ro"
+      - "./config/caddy_data:/data"
+      - "./config/caddy_config:/config"
+    depends_on:
+      - filebrowser
+
+# Named volumes are intentionally avoided so all data lives under DATA_DIR,
+# making backups and migration trivial.

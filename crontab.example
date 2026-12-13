@@ -1,0 +1,33 @@
+# Aariful — scheduled reports & backups.
+# Install with:  crontab -e   (paste the lines below, fix the ABSOLUTE path)
+# Replace /opt/aariful with wherever you cloned this repo.
+
+AARIFUL=/opt/aariful
+
+# --- Health reports ---------------------------------------------
+# Hourly
+0 * * * *      cd $AARIFUL && ./scripts/health-report.sh hourly  >/dev/null 2>&1
+# Daily (00:17)
+17 0 * * *     cd $AARIFUL && ./scripts/health-report.sh daily   >/dev/null 2>&1
+# Weekly (Monday 00:23)
+23 0 * * 1     cd $AARIFUL && ./scripts/health-report.sh weekly  >/dev/null 2>&1
+# Monthly (1st, 00:29)
+29 0 1 * *     cd $AARIFUL && ./scripts/health-report.sh monthly >/dev/null 2>&1
+# Yearly (Jan 1, 00:41)
+41 0 1 1 *     cd $AARIFUL && ./scripts/health-report.sh yearly  >/dev/null 2>&1
+
+# --- Backups -----------------------------------------------------
+# Daily backup at 02:30
+30 2 * * *     cd $AARIFUL && ./scripts/backup.sh >/dev/null 2>&1
+
+# --- Security monitor --------------------------------------------
+# Hourly scan for failed logins / auth abuse (emails alert if over threshold)
+15 * * * *     cd $AARIFUL && ./scripts/security-monitor.sh 1h >/dev/null 2>&1
+
+# --- Updates -----------------------------------------------------
+# Weekly image update, Sunday 03:00
+0 3 * * 0      cd $AARIFUL && ./scripts/update.sh >/dev/null 2>&1
+
+# --- Optional: email the latest daily report ---------------------
+# Requires a configured MTA (e.g. msmtp). Example:
+# 20 0 * * *   cd $AARIFUL && ls -t reports/report_daily_* | head -1 | xargs cat | mail -s "Aariful daily report" you@example.com
