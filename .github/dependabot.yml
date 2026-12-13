@@ -1,0 +1,29 @@
+# Dependabot — automatic update PRs for GitHub Actions and Docker images.
+# Keeps the project up to date with no manual tracking.
+version: 2
+updates:
+  # GitHub Actions used in workflows
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "ci"
+
+  # Docker images in the root compose file
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "deps"
+
+  # Docker images in the practice labs
+  - package-ecosystem: "docker"
+    directory: "/lab"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "docker"
+    directory: "/lab/blue-team"
+    schedule:
+      interval: "weekly"
