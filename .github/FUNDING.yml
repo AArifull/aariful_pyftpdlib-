@@ -1,0 +1,7 @@
+# GitHub "Sponsor" button config.
+# Fill in YOUR real accounts, then the Sponsor button appears on the repo.
+# Remove lines you don't use. Docs: https://docs.github.com/sponsors
+
+# github: [your-github-username]
+# open_collective: your-collective-slug
+# custom: ["https://your-project-site/donate"]
