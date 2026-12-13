@@ -1,0 +1,7 @@
+{
+  "appId": "com.eagleeyetechbd.eaglehaunt777",
+  "appName": "EAGLE HAUNT 777",
+  "webDir": "www",
+  "backgroundColor": "#090909",
+  "android": { "allowMixedContent": false }
+}
