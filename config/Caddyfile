@@ -1,0 +1,12 @@
+# Aariful — automatic HTTPS for the web UI.
+# {$DOMAIN} comes from the DOMAIN env var (set in .env).
+# Point your domain's DNS A record at this server, open ports 80+443,
+# then: docker compose --profile proxy up -d
+#
+# For a free domain, options include a DuckDNS subdomain (yourname.duckdns.org)
+# or a Freenom-style TLD; set whichever you choose as DOMAIN.
+
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy filebrowser:80
+}

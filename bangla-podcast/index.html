@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>বর্ণমালার রেডিও</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Tiro+Bangla&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, a children's radio show for learning to read
+   IDEA: a little studio radio set — a big "on air" letter card with a live waveform
+   PICTURE: the letter card itself — huge letter, its word, a picture, bars that move with the voice
+   COLOUR and TYPE: Bangladesh flag green ground, flag red accent, warm white; Tiro Bangla letters + Hind Siliguri
+   LAYOUT: player on top (card + controls), episode grid of all 50 letters below, two groups */
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ea,#0c1f18);--ink:light-dark(#14231d,#eef3ee);--g:#006a4e;--g2:light-dark(#00543e,#0f3b2d);--r:#f42a41;--card:light-dark(#fff,#13322a);--mute:light-dark(#53665e,#a9bdb4);--line:light-dark(#dfe6df,#22463a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Hind Siliguri",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.stage{background:var(--g);color:#fff;position:relative;overflow:hidden}
+.stage::before{content:"";position:absolute;width:520px;height:520px;border-radius:50%;background:var(--r);opacity:.9;right:-180px;top:-200px}
+.stage .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 8px;text-wrap:balance;font-weight:700}
+.sub{margin:0 0 20px;color:#d9efe6;max-width:34em}
+.card{background:var(--card);color:var(--ink);border-radius:28px;padding:clamp(18px,3vw,30px);box-shadow:0 24px 50px -20px #0008;display:grid;grid-template-columns:auto 1fr;gap:6px 22px;align-items:center}
+.big{font-family:"Tiro Bangla",serif;font-size:clamp(110px,16vw,180px);line-height:1;color:var(--g);grid-row:span 2;min-width:1.1em;text-align:center}
+:root[data-theme=dark] .big{color:#5fd1a8}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .big{color:#5fd1a8}}
+.pic{font-size:clamp(56px,8vw,84px);line-height:1}
+.word{font-size:clamp(26px,3.6vw,36px);font-weight:700;line-height:1.1}
+.word b{color:var(--r)}
+.wave{grid-column:1/-1;display:flex;gap:5px;align-items:center;height:56px;margin-top:10px}
+.wave i{flex:1;height:8px;border-radius:4px;background:var(--g);opacity:.35;transition:height .2s}
+.on .wave i{opacity:1;animation:bar .9s ease-in-out infinite alternate}
+@keyframes bar{from{height:8px}to{height:var(--h)}}
+@media(prefers-reduced-motion:reduce){.on .wave i{animation:none;height:var(--h)}}
+.meta{grid-column:1/-1;display:flex;justify-content:space-between;color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding-top:10px;margin-top:6px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,select{font:inherit;font-size:16px;min-height:44px;border-radius:999px;border:0;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid #ffd54a;outline-offset:2px}
+.play{background:var(--r);color:#fff;font-weight:700;padding:0 26px;font-size:18px}
+.ghost{background:#ffffff22;color:#fff;padding:0 18px}
+.ghost:hover{background:#ffffff38}
+select{background:#ffffff22;color:#fff;padding:0 14px;border:1px solid #ffffff44}
+select option{color:#000}
+.bar{height:6px;background:#ffffff30;border-radius:3px;margin:16px 0 12px;overflow:hidden}
+.bar span{display:block;height:100%;background:#ffd54a;width:0;transition:width .3s}
+.note{font-size:14px;color:#d9efe6;margin-top:12px;min-height:1.5em}
+label.s{font-size:14px;color:#d9efe6;display:flex;align-items:center;gap:8px}
+h2{font-size:26px;margin:28px 0 12px;line-height:1.2}
+h2 small{font-size:15px;color:var(--mute);font-weight:400;margin-left:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.ep{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:10px 6px 8px;text-align:center;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.ep .l{font-family:"Tiro Bangla",serif;font-size:40px;line-height:1.1;color:var(--g)}
+:root[data-theme=dark] .ep .l{color:#5fd1a8}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ep .l{color:#5fd1a8}}
+.ep .w{font-size:14px;color:var(--mute)}
+.ep:hover{border-color:var(--g)}
+.ep.cur{background:var(--r);border-color:var(--r)}
+.ep.cur .l,.ep.cur .w{color:#fff}
+.ep.done .w::after{content:" ✓"}
+.foot{color:var(--mute);font-size:14px;border-top:1px solid var(--line);margin-top:28px;padding-top:14px}
+@media(max-width:760px){.stage .wrap{grid-template-columns:1fr}.stage::before{width:320px;height:320px;right:-140px;top:-140px}}
+@media(max-width:420px){.card{grid-template-columns:1fr;text-align:center}.big{grid-row:auto}.wave{height:44px}}
+</style>
+</head>
+<body>
+<section class="band stage">
+  <div class="wrap">
+    <div>
+      <h1>বর্ণমালার রেডিও</h1>
+      <p class="sub">অ থেকে ঁ — বাংলা বর্ণমালার ৫০টি পর্ব। প্রতিটি বর্ণ, একটি শব্দ আর একটি ছবি, সাথে ইন্টারনেট থেকে আসা বাংলা কণ্ঠ।</p>
+      <div class="ctl">
+        <button class="ghost" id="prev" aria-label="আগের বর্ণ">◀ আগে</button>
+        <button class="play" id="play">▶ শুরু করুন</button>
+        <button class="ghost" id="next" aria-label="পরের বর্ণ">পরে ▶</button>
+      </div>
+      <div class="bar" aria-hidden="true"><span id="prog"></span></div>
+      <div class="ctl">
+        <label class="s">কণ্ঠ
+          <select id="src">
+            <option value="auto">স্বয়ংক্রিয়</option>
+            <option value="online">Google অনলাইন কণ্ঠ</option>
+            <option value="browser">ব্রাউজারের বাংলা কণ্ঠ</option>
+          </select>
+        </label>
+        <label class="s">গতি
+          <select id="rate">
+            <option value="0.7">ধীরে</option>
+            <option value="0.9" selected>স্বাভাবিক</option>
+            <option value="1.1">দ্রুত</option>
+          </select>
+        </label>
+        <label class="s"><input type="checkbox" id="loop"> বারবার চালান</label>
+      </div>
+      <p class="note" id="note" role="status"></p>
+    </div>
+    <div class="card" id="card">
+      <div class="big" id="big">অ</div>
+      <div class="pic" id="pic" aria-hidden="true">🐍</div>
+      <div class="word" id="word"><b>অ</b>জগর</div>
+      <div class="wave" id="wave"></div>
+      <div class="meta"><span id="grp">স্বরবর্ণ</span><span id="num">পর্ব ১ / ৫০</span></div>
+    </div>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap">
+    <h2>স্বরবর্ণ <small>১১টি</small></h2>
+    <div class="grid" id="g1"></div>
+    <h2>ব্যঞ্জনবর্ণ <small>৩৯টি</small></h2>
+    <div class="grid" id="g2"></div>
+    <p class="foot">কীবোর্ড: Space = চালু/বন্ধ, ← → = আগের/পরের বর্ণ। কণ্ঠ আসে Google Translate-এর অনলাইন বাংলা কণ্ঠ থেকে; না পেলে আপনার ব্রাউজারের বাংলা কণ্ঠ (যেমন Edge-এর Microsoft Nabanita/Tanishaa Online বা Chrome-এর Google বাংলা) ব্যবহার হয়।</p>
+  </div>
+</section>
+<script>
+{
+const V=[
+["অ","অজগর","🐍"],["আ","আম","🥭"],["ই","ইঁদুর","🐭"],["ঈ","ঈগল","🦅"],["উ","উট","🐫"],["ঊ","ঊষা","🌅"],["ঋ","ঋষি","🧘"],["এ","একতারা","🪕"],["ঐ","ঐরাবত","🐘"],["ও","ওজন","⚖️"],["ঔ","ঔষধ","💊"]];
+const C=[
+["ক","কলা","🍌"],["খ","খরগোশ","🐇"],["গ","গরু","🐄"],["ঘ","ঘড়ি","⏰"],["ঙ","ব্যাঙ","🐸"],["চ","চশমা","👓"],["ছ","ছাতা","☂️"],["জ","জাহাজ","🚢"],["ঝ","ঝুড়ি","🧺"],["ঞ","মিঞা","👨"],
+["ট","টমেটো","🍅"],["ঠ","ঠোঁট","👄"],["ড","ডাব","🥥"],["ঢ","ঢোল","🥁"],["ণ","হরিণ","🦌"],["ত","তরমুজ","🍉"],["থ","থালা","🍽️"],["দ","দরজা","🚪"],["ধ","ধান","🌾"],["ন","নৌকা","⛵"],
+["প","পাখি","🐦"],["ফ","ফুল","🌸"],["ব","বই","📖"],["ভ","ভালুক","🐻"],["ম","মাছ","🐟"],["য","যন্ত্র","⚙️"],["র","রকেট","🚀"],["ল","লেবু","🍋"],["শ","শাপলা","🪷"],["ষ","ষাঁড়","🐂"],
+["স","সূর্য","☀️"],["হ","হাঁস","🦆"],["ড়","পাহাড়","⛰️"],["ঢ়","আষাঢ়","🌧️"],["য়","ময়ূর","🦚"],["ৎ","উৎসব","🎉"],["ং","রং","🎨"],["ঃ","দুঃখ","😢"],["ঁ","চাঁদ","🌙"]];
+const ALL=V.map(x=>[...x,"স্বরবর্ণ"]).concat(C.map(x=>[...x,"ব্যঞ্জনবর্ণ"]));
+const bn=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let i=0,playing=false,token=0,audio=null,onlineOk=true;
+const done=new Set();
+try{const s=JSON.parse(localStorage.getItem("brm")||"{}");if(Number.isInteger(s.i))i=Math.min(s.i,ALL.length-1);(s.d||[]).forEach(x=>done.add(x));if(s.src)$("src").value=s.src;if(s.rate)$("rate").value=s.rate}catch(e){}
+const save=()=>{try{localStorage.setItem("brm",JSON.stringify({i,d:[...done],src:$("src").value,rate:$("rate").value}))}catch(e){}};
+
+$("wave").innerHTML=Array.from({length:28},(_,k)=>`<i style="--h:${14+Math.round(Math.abs(Math.sin(k*1.7))*40)}px;animation-delay:${(k%7)*.08}s"></i>`).join("");
+const tile=(x,k)=>`<button class="ep" data-k="${k}" aria-label="${esc(x[0])} — ${esc(x[1])}"><span class="l">${esc(x[0])}</span><span class="w">${esc(x[1])}</span></button>`;
+$("g1").innerHTML=V.map((x,k)=>tile(x,k)).join("");
+$("g2").innerHTML=C.map((x,k)=>tile(x,k+V.length)).join("");
+
+function highlight(word,l){
+  const p=word.indexOf(l);
+  if(p<0)return esc(word);
+  return esc(word.slice(0,p))+"<b>"+esc(l)+"</b>"+esc(word.slice(p+l.length));
+}
+function show(){
+  const [l,w,p,g]=ALL[i];
+  $("big").textContent=l;$("pic").textContent=p;$("word").innerHTML=highlight(w,l);
+  $("grp").textContent=g;$("num").textContent=`পর্ব ${bn(i+1)} / ${bn(ALL.length)}`;
+  $("prog").style.width=((i+1)/ALL.length*100)+"%";
+  document.querySelectorAll(".ep").forEach(b=>{const k=+b.dataset.k;b.classList.toggle("cur",k===i);b.classList.toggle("done",done.has(k))});
+  save();
+}
+const note=t=>{$("note").textContent=t};
+
+/* ---- voices ---- */
+let bnVoice=null;
+function pickVoice(){
+  if(!("speechSynthesis" in window))return;
+  const vs=speechSynthesis.getVoices().filter(v=>/^bn/i.test(v.lang));
+  bnVoice=vs.find(v=>/online|natural|google/i.test(v.name))||vs.find(v=>/bd/i.test(v.lang))||vs[0]||null;
+}
+if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+
+function sayOnline(text){
+  return new Promise((res,rej)=>{
+    const u="https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=bn&q="+encodeURIComponent(text);
+    audio=new Audio(u);audio.playbackRate=+$("rate").value+.1;
+    const t=setTimeout(()=>rej(new Error("timeout")),6000);
+    audio.onplaying=()=>clearTimeout(t);
+    audio.onended=()=>{clearTimeout(t);res()};
+    audio.onerror=()=>{clearTimeout(t);rej(new Error("audio"))};
+    audio.play().catch(e=>{clearTimeout(t);rej(e)});
+  });
+}
+function sayBrowser(text){
+  return new Promise((res,rej)=>{
+    if(!("speechSynthesis" in window))return rej(new Error("no tts"));
+    pickVoice();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang=bnVoice?bnVoice.lang:"bn-BD";if(bnVoice)u.voice=bnVoice;
+    u.rate=+$("rate").value;
+    u.onend=()=>res();u.onerror=e=>rej(e);
+    speechSynthesis.cancel();speechSynthesis.speak(u);
+    if(!bnVoice)note("এই ব্রাউজারে বাংলা কণ্ঠ পাওয়া যায়নি — Microsoft Edge বা Android-এর Chrome-এ খুললে বাংলা কণ্ঠ শোনা যাবে।");
+  });
+}
+async function say(text){
+  const m=$("src").value;
+  if(m==="online"||(m==="auto"&&onlineOk)){
+    try{await sayOnline(text);if(m==="auto")note("কণ্ঠ: Google অনলাইন বাংলা");return}
+    catch(e){
+      if(m==="online"){note("অনলাইন কণ্ঠ লোড হয়নি — ইন্টারনেট সংযোগ দেখুন, অথবা 'ব্রাউজারের বাংলা কণ্ঠ' বেছে নিন।");throw e}
+      onlineOk=false;
+    }
+  }
+  await sayBrowser(text);
+  if(bnVoice)note("কণ্ঠ: "+bnVoice.name);
+}
+function stopVoice(){
+  token++;
+  if(audio){audio.pause();audio=null}
+  if("speechSynthesis" in window)speechSynthesis.cancel();
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+async function episode(){
+  const my=++token;
+  show();$("card").classList.add("on");
+  const [l,w]=ALL[i];
+  try{
+    await say(l);if(my!==token)return;
+    await wait(350);if(my!==token)return;
+    await say(`${l}-তে ${w}`);if(my!==token)return;
+  }catch(e){
+    if(my===token){playing=false;setBtn();$("card").classList.remove("on")}
+    return;
+  }
+  done.add(i);$("card").classList.remove("on");show();
+  await wait(900);if(my!==token||!playing)return;
+  if(i<ALL.length-1){i++;episode()}
+  else if($("loop").checked){i=0;episode()}
+  else{playing=false;setBtn();note("সব ৫০টি পর্ব শেষ! আবার শুনতে ▶ চাপুন।")}
+}
+function setBtn(){$("play").textContent=playing?"⏸ থামান":"▶ শুরু করুন"}
+function toggle(){
+  if(playing){playing=false;stopVoice();$("card").classList.remove("on");setBtn();return}
+  playing=true;setBtn();episode();
+}
+function go(k){
+  i=(k+ALL.length)%ALL.length;stopVoice();$("card").classList.remove("on");
+  if(playing)episode();else show();
+}
+$("play").addEventListener("click",toggle);
+$("prev").addEventListener("click",()=>go(i-1));
+$("next").addEventListener("click",()=>go(i+1));
+document.querySelectorAll(".grid").forEach(g=>g.addEventListener("click",e=>{
+  const b=e.target.closest(".ep");if(!b)return;
+  i=+b.dataset.k;stopVoice();playing=true;setBtn();episode();
+}));
+["src","rate"].forEach(id=>$(id).addEventListener("change",()=>{if(id==="src")onlineOk=true;save()}));
+document.addEventListener("keydown",e=>{
+  if(e.target.closest("select,input"))return;
+  if(e.code==="Space"){e.preventDefault();toggle()}
+  else if(e.key==="ArrowRight")go(i+1);
+  else if(e.key==="ArrowLeft")go(i-1);
+});
+show();
+}
+</script>
+</body>
+</html>
