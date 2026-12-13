@@ -1,0 +1,21 @@
+# Aariful — SMTP config for outgoing mail (reports, backup links, alerts).
+# Copy to config/msmtprc, fill in YOUR OWN email account, then:  chmod 600 config/msmtprc
+# (config/msmtprc is git-ignored so your credentials never get committed.)
+#
+# Example below uses Gmail with an App Password (not your main password).
+# Any SMTP provider works — set host/port/from/user/password accordingly.
+
+defaults
+auth           on
+tls            on
+tls_trust_file /etc/ssl/certs/ca-certificates.crt
+logfile        ~/.msmtp.log
+
+account        aariful
+host           smtp.gmail.com
+port           587
+from           your-address@gmail.com
+user           your-address@gmail.com
+password       your-app-password-here
+
+account default : aariful
