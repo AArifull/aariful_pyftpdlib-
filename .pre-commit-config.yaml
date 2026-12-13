@@ -1,0 +1,12 @@
+# pre-commit hooks — কমিটের আগেই সিক্রেট (API key, পাসওয়ার্ড, টোকেন) ধরতে।
+# সেটআপ:
+#   pip install pre-commit ggshield
+#   ggshield auth login          # অথবা GITGUARDIAN_API_KEY env ভেরিয়েবল সেট করুন
+#   pre-commit install
+repos:
+  - repo: https://github.com/gitguardian/ggshield
+    rev: v1.57.0
+    hooks:
+      - id: ggshield
+        language_version: python3
+        stages: [pre-commit]

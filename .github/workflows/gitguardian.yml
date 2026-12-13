@@ -1,0 +1,52 @@
+name: GitGuardian scan
+
+# প্রতিটি push ও PR-এ নতুন কমিটগুলোতে ফাঁস হওয়া সিক্রেট খোঁজে।
+# প্রয়োজন: রিপো সেটিংসে GITGUARDIAN_API_KEY সিক্রেট।
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  scanning:
+    name: ggshield secret scan
+    runs-on: ubuntu-latest
+    env:
+      GITGUARDIAN_API_KEY: ${{ secrets.GITGUARDIAN_API_KEY }}
+    steps:
+      - name: Check API key
+        id: key
+        run: |
+          if [ -z "$GITGUARDIAN_API_KEY" ]; then
+            echo "::warning::GITGUARDIAN_API_KEY secret is not set; skipping scan."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.present == 'true'
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        if: steps.key.outputs.present == 'true'
+        with:
+          python-version: "3.12"
+
+      - name: Install ggshield
+        if: steps.key.outputs.present == 'true'
+        run: pip install "ggshield==1.57.0"
+
+      - name: Scan commits for secrets
+        if: steps.key.outputs.present == 'true'
+        env:
+          GITHUB_PUSH_BEFORE_SHA: ${{ github.event.before }}
+          GITHUB_PUSH_BASE_SHA: ${{ github.event.base_ref }}
+          GITHUB_PULL_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          GITHUB_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: ggshield secret scan ci
