@@ -1,0 +1,20 @@
+# Aariful — fail2ban jail for the host running this server.
+# Copy to /etc/fail2ban/jail.local on the host and: sudo systemctl restart fail2ban
+# (fail2ban runs on the HOST, banning IPs at the firewall before they reach Docker.)
+
+[DEFAULT]
+# Ban for 1 hour after 5 failures within 10 minutes.
+bantime  = 1h
+findtime = 10m
+maxretry = 5
+# Whitelist your own IPs here (space-separated):
+ignoreip = 127.0.0.1/8 ::1
+
+# Protect host SSH (if the SFTP container maps to a host sshd, adjust as needed).
+[sshd]
+enabled = true
+port    = ssh,2222
+
+# Docker publishes container ports on the host; fail2ban reads the host journal.
+# For SFTP auth failures logged by the container, forward them to the host
+# syslog (see SECURITY.md) or rely on the security-monitor.sh email alerts.
