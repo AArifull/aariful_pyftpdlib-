@@ -1,0 +1,89 @@
+name: Facebook automation (Cyber Den)
+
+# Posts scheduled Google Calendar events to the Facebook Page (after review)
+# and answers new comments. Guide: facebook-automation/README.md
+on:
+  schedule:
+    # every 30 minutes (~1,440 of the 2,000 free private-repo minutes a month).
+    # GitHub may start it a few minutes late.
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "What to run"
+        type: choice
+        options: [all, posts, comments]
+        default: all
+      dry_run:
+        description: "Dry-run: only show what would happen"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write   # save facebook-automation/state/fb_state.json
+  issues: write     # open an issue when a post is rejected
+
+concurrency:
+  group: facebook-automation
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: facebook-automation
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check secrets are set
+        id: check
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          GCAL_ICS_URL: ${{ secrets.GCAL_ICS_URL }}
+        run: |
+          missing=""
+          [ -n "$FB_PAGE_ID" ] || missing="$missing FB_PAGE_ID"
+          [ -n "$FB_PAGE_TOKEN" ] || missing="$missing FB_PAGE_TOKEN"
+          [ -n "$GCAL_ICS_URL" ] || missing="$missing GCAL_ICS_URL"
+          if [ -n "$missing" ]; then
+            echo "### ⏸️ সেটআপ বাকি: এই secret গুলো দেওয়া হয়নি:$missing" >> "$GITHUB_STEP_SUMMARY"
+            echo "গাইড: facebook-automation/README.md" >> "$GITHUB_STEP_SUMMARY"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Tests
+        if: steps.check.outputs.ready == 'true'
+        run: python3 -m unittest discover -s tests
+
+      - name: Run automation
+        if: steps.check.outputs.ready == 'true'
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          GCAL_ICS_URL: ${{ secrets.GCAL_ICS_URL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
+        run: python3 run.py "${{ inputs.task || 'all' }}"
+
+      - name: Save state
+        if: always() && steps.check.outputs.ready == 'true'
+        run: |
+          git config user.name "cyberden-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/fb_state.json
+          if git diff --cached --quiet; then
+            echo "State unchanged."
+            exit 0
+          fi
+          git commit -m "facebook-automation: update state [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase --quiet && git push --quiet && exit 0
+            sleep 5
+          done
+          echo "Could not push state" && exit 1

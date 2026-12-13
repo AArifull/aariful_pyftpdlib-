@@ -1,0 +1,11 @@
+{
+  "brand_name": "Eagle Eye Tech (Cyber Den)",
+  "business_description": "A computer shop in Anol, Dakshinkhan, Dhaka: PCs, laptops, parts, software, game codes and computer servicing.",
+  "phone": "01572-276621",
+  "address": "Anol Mosjid Road, Anol, Dakshinkhan, Dhaka 1230",
+  "timezone": "Asia/Dhaka",
+  "calendar_title_prefix": "FB:",
+  "lookback_hours": 6,
+  "max_posts_per_run": 3,
+  "auto_reply_comments": true
+}

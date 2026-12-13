@@ -1,0 +1,11 @@
+{
+  "min_length": 20,
+  "max_length": 3000,
+  "max_hashtags": 10,
+  "banned_words": [
+    "casino", "betting", "জুয়া", "বাজি", "100% guaranteed", "গ্যারান্টিড লাভ",
+    "crack", "cracked", "ক্র্যাক"
+  ],
+  "required_words": [],
+  "use_ai_review": true
+}
