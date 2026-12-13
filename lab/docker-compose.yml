@@ -1,0 +1,35 @@
+# Aariful — LEGAL ethical-hacking practice lab.
+#
+# Intentionally vulnerable targets you OWN, for practising on your own machine.
+# Everything is bound to 127.0.0.1 (localhost) and on an isolated bridge
+# network, so these vulnerable apps are NOT exposed to the internet or your LAN.
+#
+# Start:  docker compose -f lab/docker-compose.yml up -d
+# Stop:   docker compose -f lab/docker-compose.yml down
+#
+# ⚠️ These apps are deliberately insecure. NEVER expose them publicly.
+# Practise only here, or on other labs/targets you are authorized to test.
+
+networks:
+  labnet:
+    driver: bridge
+    internal: false   # targets can reach each other; still only bound to localhost
+
+services:
+  # OWASP Juice Shop — modern vulnerable web app (great for OWASP Top 10).
+  juice-shop:
+    image: bkimminich/juice-shop:v17.1.1
+    container_name: lab-juice-shop
+    restart: unless-stopped
+    networks: [labnet]
+    ports:
+      - "127.0.0.1:3000:3000"    # http://localhost:3000
+
+  # DVWA — Damn Vulnerable Web Application (classic practice target).
+  dvwa:
+    image: vulnerables/web-dvwa
+    container_name: lab-dvwa
+    restart: unless-stopped
+    networks: [labnet]
+    ports:
+      - "127.0.0.1:8081:80"      # http://localhost:8081  (login admin/password)
